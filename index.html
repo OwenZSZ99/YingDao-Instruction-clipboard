@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>影刀指令暂存板</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter','-apple-system','BlinkMacSystemFont','"Microsoft YaHei"','"PingFang SC"','sans-serif'], mono:['"JetBrains Mono"','"Cascadia Code"','"Fira Code"','Consolas','monospace'] },
+                    colors: { muted:'#6b7280', border:'#e5e7eb', accent: {DEFAULT:'#4f6cf7',dark:'#3b56d4',light:'#eef1ff'} },
+                    boxShadow: { card:'0 1px 2px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.06)', 'card-hover':'0 4px 16px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.04)', elevated:'0 8px 30px rgba(0,0,0,.1)', glow:'0 0 0 3px rgba(79,108,247,.12)' }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-[#f8f9fb] text-[#1a1b1e] font-sans antialiased h-screen overflow-hidden">
+
+    <div class="h-full max-w-6xl mx-auto px-5 flex flex-col">
+
+        <!-- ===== 顶栏 ===== -->
+        <header class="flex items-center justify-between flex-shrink-0 pt-4 pb-3 select-none">
+            <div class="flex items-center gap-2.5">
+                <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-[#4f6cf7] to-[#7c5cfc] flex items-center justify-center text-white text-xs shadow-sm">📋</div>
+                <div>
+                    <h1 class="text-[16px] font-bold tracking-tight">影刀指令暂存板</h1>
+                    <p class="text-[10px] text-muted -mt-0.5">粘贴 · 暂存 · 复制</p>
+                </div>
+            </div>
+            <span class="text-[10px] font-medium text-muted bg-white px-2 py-0.5 rounded-full border border-border shadow-sm">v1.0</span>
+        </header>
+
+        <!-- ===== 主体：左内容 + 右侧栏 ===== -->
+        <main class="flex-1 flex min-h-0 gap-4 pb-3">
+
+            <!-- === 左侧：主要内容 === -->
+            <div class="flex-1 flex flex-col min-h-0 gap-3">
+
+                <!-- 粘贴区 -->
+                <div id="pasteZone" class="paste-zone flex-shrink-0 relative rounded-xl border-2 border-dashed border-[#d1d5db] bg-white hover:border-[#4f6cf7]/40 has-[:focus]:border-[#4f6cf7]/60 has-[:focus]:shadow-glow">
+                    <div class="flex items-center gap-2 px-3.5 py-2 text-xs text-muted border-b border-dashed border-[#e5e7eb] select-none">
+                        <span class="font-semibold text-[#4f6cf7]">📋 粘贴区域</span>
+                        <span class="ml-auto flex items-center gap-2">
+                            <span class="text-[10px] text-[#b0b5c0]"><kbd class="font-sans text-[10px] text-muted bg-[#f8f9fb] px-1.5 py-0.5 rounded border border-border">Ctrl+V</kbd> 粘贴</span>
+                            <button id="clearBtn" class="text-[10px] text-[#b0b5c0] hover:text-[#ef4444] transition-colors cursor-pointer bg-transparent border-0 font-sans">清空</button>
+                        </span>
+                    </div>
+                    <div id="pasteEmptyOverlay" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none z-10 rounded-b-xl">
+                        <div class="w-10 h-10 rounded-2xl bg-[#f0f2ff] flex items-center justify-center text-xl mb-2.5 shadow-sm">📋</div>
+                        <span class="text-sm font-medium text-[#b0b5c0]">从影刀复制指令后粘贴到此处</span>
+                        <span class="text-[11px] text-[#d1d5db] mt-1">支持 web.create、打开网页、点击元素 等指令</span>
+                    </div>
+                    <textarea id="editor" class="w-full h-[140px] px-3.5 py-3 bg-transparent text-[#1a1b1e] border-none outline-none resize-none font-mono text-xs leading-relaxed" spellcheck="false"></textarea>
+                </div>
+
+                <!-- 当前指令 -->
+                <div class="flex-1 flex flex-col min-h-0">
+                    <div class="flex items-center gap-2 pb-1.5 select-none flex-shrink-0">
+                        <h2 class="text-[12px] font-semibold text-[#1a1b1e]">指令</h2>
+                        <span id="instructionsBadge" class="inline-flex items-center justify-center min-w-[20px] h-[18px] px-1.5 rounded-full text-[10px] font-bold bg-[#4f6cf7] text-white">0</span>
+                    </div>
+                    <div id="cardList" class="flex-1 overflow-y-auto flex flex-col gap-1 pr-0.5 -mr-0.5 min-h-0"></div>
+                </div>
+
+                <!-- 操作栏 -->
+                <div class="flex-shrink-0 flex items-center justify-between gap-3 pt-2.5 border-t border-border">
+                    <div class="flex gap-1.5">
+                        <button id="saveBtn" class="inline-flex items-center gap-1.5 px-3.5 py-[7px] text-[11px] font-semibold rounded-lg text-white bg-gradient-to-br from-[#4f6cf7] to-[#6d5cf8] shadow-[0_2px_8px_rgba(79,108,247,.25)] hover:shadow-[0_4px_16px_rgba(79,108,247,.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[.97] transition-all duration-150 cursor-pointer select-none border-0 font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f6cf7]/40" title="保存 (Ctrl+S)">
+                            <svg class="w-3 h-3" viewBox="0 1 14 14" fill="none"><path d="M2 2H9.5L12 4.5V12H2V2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><rect x="4.5" y="8.5" width="5" height="3.5" stroke="currentColor" stroke-width="1.3" rx="0.5"/><path d="M4 2V5H8.5V2" stroke="currentColor" stroke-width="1.3"/></svg>
+                            保存
+                        </button>
+                        <button id="copyBtn" class="inline-flex items-center gap-1.5 px-3.5 py-[7px] text-[11px] font-medium rounded-lg bg-white text-[#1a1b1e] border border-border shadow-sm hover:border-[#4f6cf7]/30 hover:bg-[#f8f9ff] hover:-translate-y-0.5 active:translate-y-0 active:scale-[.97] transition-all duration-150 cursor-pointer select-none font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f6cf7]/20" title="复制全部 (Ctrl+Shift+C)">
+                            <svg class="w-3 h-3" viewBox="0 1 14 14" fill="none"><rect x="3" y="3" width="9" height="9" rx="1" stroke="currentColor" stroke-width="1.3"/><path d="M2 11V1.5H9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            复制
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] text-muted select-none flex-wrap justify-end">
+                        <span id="charCount"><span class="inline-block w-[5px] h-[5px] rounded-full bg-[#d1d5db] mr-1 align-middle"></span>字符 <strong class="text-[#1a1b1e] font-semibold tabular-nums">0</strong></span>
+                        <span class="w-px h-3 bg-border"></span>
+                        <span id="lineCount"><span class="inline-block w-[5px] h-[5px] rounded-full bg-[#d1d5db] mr-1 align-middle"></span>行 <strong class="text-[#1a1b1e] font-semibold tabular-nums">0</strong></span>
+                        <span class="w-px h-3 bg-border"></span>
+                        <span id="lastSaveTime"><span class="inline-block w-[5px] h-[5px] rounded-full bg-[#22c55e] mr-1 align-middle"></span>最后保存 <strong class="text-[#1a1b1e] font-semibold tabular-nums">--</strong></span>
+                    </div>
+                </div>
+
+                <!-- 快捷键 -->
+                <div class="flex-shrink-0 text-[10px] text-[#b0b5c0] text-center select-none -mt-1">
+                    <kbd class="font-sans text-[10px] text-muted bg-white px-1.5 py-0.5 rounded border border-border shadow-sm">Ctrl+S</kbd> 保存 ·
+                    <kbd class="font-sans text-[10px] text-muted bg-white px-1.5 py-0.5 rounded border border-border shadow-sm">Ctrl+Shift+C</kbd> 复制
+                </div>
+            </div>
+
+            <!-- === 右侧：历史记录侧栏 === -->
+            <aside id="historySection" class="w-[290px] flex-shrink-0 flex flex-col min-h-0 border-l border-border pl-4">
+                <!-- 侧栏顶 -->
+                <div class="flex items-center gap-2 pb-2 flex-shrink-0 select-none">
+                    <h2 class="text-[12px] font-semibold text-[#1a1b1e]">📜 历史</h2>
+                    <span id="historyBadge" class="inline-flex items-center justify-center min-w-[18px] h-[16px] px-1 rounded-full text-[9px] font-bold bg-[#4f6cf7] text-white">0</span>
+                    <div class="flex-1"></div>
+                    <span id="historyActions" class="flex items-center gap-1">
+                        <button id="clearHistoryBtn" class="text-[10px] text-[#b0b5c0] hover:text-[#ef4444] transition-colors cursor-pointer bg-transparent border-0 font-sans">清空</button>
+                    </span>
+                    <span id="selectionBar" class="hidden flex items-center gap-1.5 text-[10px] text-muted">
+                        <span id="selectedCount">0</span>
+                        <button id="copySelectedBtn" class="px-2 py-0.5 text-[10px] font-medium rounded-md bg-[#4f6cf7] text-white hover:bg-[#3b56d4] transition-colors cursor-pointer border-0 font-sans">复制选中</button>
+                        <button id="cancelSelectionBtn" class="text-[10px] text-muted hover:text-[#1a1b1e] transition-colors cursor-pointer bg-transparent border-0 font-sans">取消</button>
+                    </span>
+                </div>
+
+                <!-- 历史列表 -->
+                <div id="historyList" class="flex-1 overflow-y-auto flex flex-col gap-1 pr-1 -mr-1 min-h-0"></div>
+            </aside>
+
+        </main>
+
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden fixed bottom-8 left-1/2 -translate-x-1/2 z-[9999] pointer-events-none flex items-center gap-2 px-4 py-2.5 bg-white text-[#16a34a] border border-[#b0efc0] rounded-xl text-xs font-semibold shadow-elevated backdrop-blur-sm" role="status" aria-live="polite">
+        <span class="flex items-center justify-center w-4 h-4 rounded-full bg-[#16a34a] text-white text-[10px] font-bold">✓</span>
+        <span class="toast-text">复制成功</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

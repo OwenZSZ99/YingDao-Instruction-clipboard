@@ -1,0 +1,128 @@
+/* ================================================================
+ *  自定义样式 — Tailwind 补充
+ * ================================================================ */
+
+/* ===== 粘贴区域 ===== */
+.paste-zone { transition: border-color .2s ease, box-shadow .2s ease; }
+#pasteEmptyOverlay.hidden { display: none; }
+
+/* ===== Toast ===== */
+.toast { transition: opacity .25s ease, transform .3s cubic-bezier(.4,0,.2,1); }
+.toast.hidden { opacity:0; transform:translateX(-50%) translateY(14px); pointer-events:none; }
+
+/* ===== 指令卡片（主区域） ===== */
+.cd-card { border-radius:6px; border:1px solid #e5e7eb; background:#fff; padding:8px 12px; transition:border-color .18s,box-shadow .18s,background .18s; }
+.cd-card:hover { border-color:#c9cdd5; background:#f7f8fa; }
+.cd-card-instr { border-left:3px solid var(--card-color,#4f6cf7); }
+.cd-card-instr:hover { border-color:#c9cdd5; border-left-color:var(--card-color,#4f6cf7); box-shadow:0 4px 14px rgba(0,0,0,.08); background:#fff; }
+.cd-card-text { opacity:.5; }
+.cd-card-text:hover { opacity:1; }
+.cd-head { display:flex; align-items:center; gap:6px; margin-bottom:3px; user-select:none; }
+.cd-icon { font-size:14px; line-height:1; width:18px; text-align:center; }
+.cd-name { font-size:12px; font-weight:600; font-family:"JetBrains Mono",monospace; }
+.cd-cat-tag { display:inline-block; font-size:9px; font-weight:600; padding:1px 5px; border-radius:3px; line-height:1.4; letter-spacing:.2px; }
+.cd-num { margin-left:auto; font-size:9px; font-weight:500; color:#989eaa; font-variant-numeric:tabular-nums; font-family:"SF Mono",Consolas,monospace; }
+.cd-code { font-family:"JetBrains Mono","Fira Code",Consolas,monospace; font-size:12px; line-height:1.65; color:#1d1f27; word-break:break-word; white-space:pre-wrap; padding-left:1px; }
+.cd-funcname { color:#1a6fc4; font-weight:600; }
+.cd-punct { color:#b0b5c0; }
+
+/* ===== 语法高亮 ===== */
+.cd-seg-string  { color:#c75042; }
+.cd-seg-number  { color:#1d7a4b; font-weight:500; }
+.cd-seg-keyword { color:#1a6fc4; font-weight:500; }
+.cd-seg-variable { display:inline-block; background:#f3e8ff; color:#9333ea; padding:0 5px; border-radius:3px; border:1px solid #d8b4fe; font-size:11.5px; line-height:1.4; font-weight:500; }
+.cd-seg-operator { color:#8a8f9a; }
+.cd-seg-punct    { color:#b0b5c0; }
+.cd-seg-comment  { color:#9ca3af; font-style:italic; }
+
+/* ===== Empty State ===== */
+.empty-state { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; user-select:none; padding:32px 0; }
+.empty-icon { font-size:36px; line-height:1; opacity:.2; }
+.empty-text { font-size:13px; color:#989eaa; }
+.empty-hint { font-size:11px; color:#989eaa; }
+.empty-hint kbd { font-family:inherit; font-size:10px; font-weight:500; color:#6a6f7c; background:#f0f2f5; padding:1px 6px; border-radius:3px; border:1px solid #e5e7eb; }
+
+/* ===== 历史侧栏 ===== */
+
+/* 单条历史 */
+.history-item {
+    display:flex; align-items:flex-start; gap:6px;
+    padding:6px 8px; border-radius:6px;
+    border:1px solid #e5e7eb; background:#fff;
+    transition:border-color .15s, background .15s;
+    cursor:default;
+}
+.history-item:hover { border-color:#c9cdd5; background:#f7f8fa; }
+.history-item.selected { border-color:#4f6cf7; background:#f0f2ff; }
+.history-item.selected:hover { background:#e8ebff; }
+
+/* 勾选方块 */
+.history-checkbox {
+    flex-shrink:0; width:14px; height:14px; border-radius:3px;
+    border:1.5px solid #d1d5db; background:#fff; margin-top:3px;
+    cursor:pointer; transition:all .12s;
+    display:flex; align-items:center; justify-content:center;
+}
+.history-checkbox:hover { border-color:#4f6cf7; }
+.history-checkbox.checked { background:#4f6cf7; border-color:#4f6cf7; }
+.history-checkbox.checked::after {
+    content:''; display:block;
+    width:4px; height:7px;
+    border:solid #fff; border-width:0 1.5px 1.5px 0;
+    transform:rotate(45deg) translateY(-1px);
+}
+
+/* 信息区 */
+.history-info { flex:1; min-width:0; }
+.history-time { font-size:9px; color:#b0b5c0; font-weight:500; line-height:1.3; }
+
+/* 名称（可点击重命名） */
+.history-name-wrap {
+    display:flex; align-items:center; gap:3px;
+    margin-top:1px;
+}
+.history-name {
+    font-size:11px; font-weight:500; color:#1a1b1e;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.4;
+    cursor:text;
+}
+.history-name:hover { color:#4f6cf7; }
+.history-name-input {
+    flex:1; min-width:0;
+    font-size:11px; font-weight:500; font-family:inherit;
+    padding:1px 4px; border:1px solid #4f6cf7; border-radius:3px;
+    outline:none; background:#fff; color:#1a1b1e; line-height:1.4;
+    box-shadow:0 0 0 2px rgba(79,108,247,.15);
+}
+.history-rename-btn {
+    flex-shrink:0;
+    padding:1px 3px; border-radius:3px;
+    font-size:9px; line-height:1;
+    cursor:pointer; transition:all .1s;
+    background:transparent; border:0; color:#d1d5db;
+    font-family:inherit;
+}
+.history-rename-btn:hover { background:#f0f2ff; color:#4f6cf7; }
+
+/* 操作按钮 */
+.history-actions { display:flex; gap:2px; flex-shrink:0; margin-top:3px; }
+.history-btn {
+    padding:2px 7px; border-radius:4px; font-size:10px; font-weight:500;
+    cursor:pointer; transition:all .12s; border:0; font-family:inherit;
+    line-height:1.4;
+}
+.history-btn-copy { background:#f0f2ff; color:#4f6cf7; }
+.history-btn-copy:hover { background:#e0e4ff; }
+.history-btn-del { background:transparent; color:#d1d5db; padding:2px 4px; }
+.history-btn-del:hover { background:#fef2f2; color:#ef4444; }
+
+/* 重命名中 —— 隐藏非编辑态按钮 */
+.history-item.renaming .history-rename-btn,
+.history-item.renaming .history-name { display:none; }
+.history-item.renaming .history-btn-copy { opacity:.4; pointer-events:none; }
+
+/* ===== 滚动条 ===== */
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:#e5e7eb; border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:#c9cdd5; }
